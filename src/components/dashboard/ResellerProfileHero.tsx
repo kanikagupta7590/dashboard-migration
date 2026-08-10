@@ -155,7 +155,7 @@ export function ResellerProfileHero({
           <div className="relative">
             <button
               onClick={() => setMenuOpen((m) => (m === "logo" ? null : "logo"))}
-              className="relative h-24 w-24 shrink-0 rounded-full border-4 border-background bg-white overflow-hidden grid place-items-center shadow-card ring-2 ring-[oklch(0.55_0.22_25)]/60 group"
+              className="logo-3d relative h-24 w-24 shrink-0 rounded-full border-4 border-background bg-white overflow-hidden grid place-items-center group"
               title="Manage logo"
             >
               {profile.logoUrl ? (
