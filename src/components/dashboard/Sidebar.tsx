@@ -26,12 +26,15 @@ function SidebarBase({ role, activeModule, onSelectModule }: Props) {
   return (
     <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground border-r border-border">
       <div className="px-5 pt-5 pb-4 border-b border-border">
-        <div className="flex items-center gap-2.5">
-          <img
-            src={logoAsset.url}
-            alt="Software Vala"
-            className="h-10 w-10 rounded-full object-cover ring-2 ring-[oklch(0.45_0.2_260)]/60 shadow-sm"
-          />
+        <div className="flex items-center gap-3">
+          <span className="logo-3d h-11 w-11 shrink-0 block">
+            <img
+              src={logoAsset.url}
+              alt="Software Vala"
+              className="h-full w-full rounded-full object-cover"
+              draggable={false}
+            />
+          </span>
           <div className="min-w-0">
             <div className="text-sm font-bold tracking-tight leading-tight truncate">
               Software Vala<span className="text-[oklch(0.55_0.22_25)]">™</span>
@@ -146,11 +149,11 @@ function NavItem({
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group press-3d sheen-3d flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         active
-          ? "bg-brand text-brand-foreground shadow-glow"
+          ? "bg-gradient-brand text-brand-foreground shadow-glow"
           : accent
-            ? "text-foreground bg-brand/10 hover:bg-brand/20"
+            ? "text-foreground bg-brand/10 hover:bg-brand/20 border border-brand/20"
             : "text-sidebar-foreground/80 hover:bg-white/5 hover:text-foreground"
       )}
     >
