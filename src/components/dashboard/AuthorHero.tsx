@@ -80,37 +80,47 @@ export function SlidingHero({
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="relative flex min-h-[340px] md:min-h-[380px]" style={{ background: s.gradient, transition: "background 700ms ease" }}>
+      <div className="relative flex min-h-[340px] md:min-h-[380px] bg-[oklch(0.18_0.04_265)]">
+        {/* Cross-fading gradient layers for buttery slide transitions */}
+        {SLIDES.map((sl, idx) => (
+          <div key={idx} className="hero-slide" data-active={idx === i} aria-hidden="true">
+            <div className="absolute inset-0" style={{ background: sl.gradient }} />
+            <div
+              className="absolute inset-0 opacity-70"
+              style={{
+                background:
+                  `radial-gradient(760px 260px at 85% 12%, color-mix(in oklab, ${sl.accent} 48%, transparent), transparent),` +
+                  ` radial-gradient(520px 260px at 4% 100%, oklch(1 0 0 / 0.10), transparent),` +
+                  ` radial-gradient(360px 200px at 50% -10%, oklch(1 0 0 / 0.12), transparent)`,
+              }}
+            />
+          </div>
+        ))}
         <div
-          className="absolute inset-0 opacity-60 pointer-events-none"
-          style={{
-            background:
-              `radial-gradient(700px 240px at 85% 15%, color-mix(in oklab, ${s.accent} 45%, transparent), transparent),` +
-              ` radial-gradient(500px 240px at 5% 100%, oklch(1 0 0 / 0.08), transparent)`,
-            transition: "background 700ms ease",
-          }}
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: "linear-gradient(90deg, oklch(0 0 0 / 0.42), oklch(0 0 0 / 0.12) 45%, oklch(0 0 0 / 0.30))" }}
         />
         <div className="absolute inset-0 opacity-[0.05] mix-blend-overlay pointer-events-none"
           style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")" }} />
 
-        <div key={i} className="relative z-[1] flex-1 px-14 md:px-20 py-8 md:py-12 flex flex-col justify-center text-white animate-fade-in">
+        <div key={i} className="hero-copy relative z-[1] flex-1 px-14 md:px-20 py-8 md:py-12 flex flex-col justify-center text-white">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur px-3 py-1 text-[11px] font-medium uppercase tracking-[0.2em] w-fit">
             <Sparkles className="h-3 w-3" style={{ color: s.accent }} />
             {s.eyebrow}
           </div>
           <div className="mt-3 flex items-start gap-4 max-w-3xl">
-            <div className="hidden md:grid h-12 w-12 place-items-center rounded-2xl bg-white/10 border border-white/15 shrink-0">
+            <div className="hidden md:grid h-12 w-12 place-items-center rounded-2xl bg-white/10 border border-white/15 shrink-0 shadow-[inset_0_1px_0_0_oklch(1_0_0/0.25),0_10px_24px_-12px_oklch(0_0_0/0.8)]">
               <Icon className="h-6 w-6" style={{ color: s.accent }} />
             </div>
             <div className="min-w-0">
-              <h2 className="text-2xl md:text-4xl font-black tracking-tight leading-[1.1]">{s.title}</h2>
+              <h2 className="text-2xl md:text-4xl font-black tracking-tight leading-[1.1] drop-shadow-[0_2px_10px_oklch(0_0_0/0.55)]">{s.title}</h2>
               <p className="mt-2 text-sm md:text-base text-white/75 max-w-xl">{s.sub}</p>
             </div>
           </div>
           <div className="mt-5 flex items-center gap-3">
             <button
               onClick={onCta}
-              className="press-3d inline-flex items-center gap-2 rounded-xl bg-white text-black px-4 py-2 text-sm font-semibold hover:opacity-95"
+              className="press-3d sheen-3d inline-flex items-center gap-2 rounded-xl bg-white text-black px-4 py-2 text-sm font-semibold hover:opacity-95"
             >
               {role.banner.cta}
             </button>
