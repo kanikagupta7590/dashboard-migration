@@ -66,7 +66,9 @@ function NotSignedIn({ onPick }: { onPick: (r: RoleKey) => void }) {
     <div className="min-h-dvh grid place-items-center bg-background text-foreground p-6">
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-card">
         <div className="flex items-center gap-3">
-          <img src={roundLogoAsset.url} alt="" className="h-10 w-10 rounded-full ring-2 ring-white/15" />
+          <span className="logo-3d h-11 w-11 shrink-0 block">
+            <img src={roundLogoAsset.url} alt="" className="h-full w-full rounded-full object-cover" />
+          </span>
           <div>
             <div className="text-sm font-semibold">Not signed in</div>
             <div className="text-[11px] text-muted-foreground">
