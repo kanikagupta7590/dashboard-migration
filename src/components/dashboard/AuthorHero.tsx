@@ -63,11 +63,22 @@ export function SlidingHero({
 }) {
   const SLIDES = slides;
   const [i, setI] = useState(0);
+  const [prev, setPrev] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
+
+  function goTo(next: number) {
+    setPrev(i);
+    setI(((next % SLIDES.length) + SLIDES.length) % SLIDES.length);
+  }
 
   useEffect(() => {
     if (paused) return;
-    const t = setInterval(() => setI((v) => (v + 1) % SLIDES.length), 5000);
+    const t = setInterval(() => {
+      setI((v) => {
+        setPrev(v);
+        return (v + 1) % SLIDES.length;
+      });
+    }, 5000);
     return () => clearInterval(t);
   }, [paused]);
 
@@ -77,13 +88,23 @@ export function SlidingHero({
   return (
     <section
       className="relative overflow-hidden rounded-3xl border border-border shadow-card"
+      aria-roledescription="carousel"
+      aria-label={`${role.name} highlights`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
     >
-      <div className="relative flex min-h-[340px] md:min-h-[380px] bg-[oklch(0.18_0.04_265)]">
+      <div className="hero-stage relative flex min-h-[340px] md:min-h-[380px] bg-[oklch(0.18_0.04_265)]">
         {/* Cross-fading gradient layers for buttery slide transitions */}
         {SLIDES.map((sl, idx) => (
-          <div key={idx} className="hero-slide" data-active={idx === i} aria-hidden="true">
+          <div
+            key={idx}
+            className="hero-slide"
+            data-active={idx === i}
+            data-leaving={idx === prev && idx !== i}
+            aria-hidden="true"
+          >
             <div className="absolute inset-0" style={{ background: sl.gradient }} />
             <div
               className="absolute inset-0 opacity-70"
@@ -103,7 +124,14 @@ export function SlidingHero({
         <div className="absolute inset-0 opacity-[0.05] mix-blend-overlay pointer-events-none"
           style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")" }} />
 
-        <div key={i} className="hero-copy relative z-[1] flex-1 px-14 md:px-20 py-8 md:py-12 flex flex-col justify-center text-white">
+        <div
+          key={i}
+          className="hero-copy relative z-[1] flex-1 px-14 md:px-20 py-8 md:py-12 flex flex-col justify-center text-white"
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`${i + 1} of ${SLIDES.length}: ${s.title}`}
+          aria-live="polite"
+        >
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur px-3 py-1 text-[11px] font-medium uppercase tracking-[0.2em] w-fit">
             <Sparkles className="h-3 w-3" style={{ color: s.accent }} />
             {s.eyebrow}
@@ -119,8 +147,9 @@ export function SlidingHero({
           </div>
           <div className="mt-5 flex items-center gap-3">
             <button
+              type="button"
               onClick={onCta}
-              className="press-3d sheen-3d inline-flex items-center gap-2 rounded-xl bg-white text-black px-4 py-2 text-sm font-semibold hover:opacity-95"
+              className="press-3d sheen-3d focus-ring inline-flex items-center gap-2 rounded-xl bg-white text-black px-4 py-2 text-sm font-semibold hover:opacity-95"
             >
               {role.banner.cta}
             </button>
@@ -132,29 +161,34 @@ export function SlidingHero({
 
         {/* Controls */}
         <button
+          type="button"
           aria-label="Previous slide"
-          onClick={() => setI((v) => (v - 1 + SLIDES.length) % SLIDES.length)}
-          className="absolute z-[2] left-3 top-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center rounded-full bg-black/40 hover:bg-black/60 border border-white/20 text-white backdrop-blur transition-colors shadow-[0_6px_16px_-8px_oklch(0_0_0/0.8)]"
+          onClick={() => goTo(i - 1)}
+          className="focus-ring absolute z-[2] left-3 top-1/2 -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full bg-black/40 hover:bg-black/60 border border-white/20 text-white backdrop-blur transition-colors shadow-[0_6px_16px_-8px_oklch(0_0_0/0.8)]"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
         <button
+          type="button"
           aria-label="Next slide"
-          onClick={() => setI((v) => (v + 1) % SLIDES.length)}
-          className="absolute z-[2] right-3 top-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center rounded-full bg-black/40 hover:bg-black/60 border border-white/20 text-white backdrop-blur transition-colors shadow-[0_6px_16px_-8px_oklch(0_0_0/0.8)]"
+          onClick={() => goTo(i + 1)}
+          className="focus-ring absolute z-[2] right-3 top-1/2 -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full bg-black/40 hover:bg-black/60 border border-white/20 text-white backdrop-blur transition-colors shadow-[0_6px_16px_-8px_oklch(0_0_0/0.8)]"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
 
         {/* Dots */}
-        <div className="absolute z-[2] bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+        <div className="absolute z-[2] bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5" role="tablist" aria-label="Choose slide">
           {SLIDES.map((_, idx) => (
             <button
               key={idx}
+              type="button"
+              role="tab"
+              aria-selected={idx === i}
               aria-label={`Go to slide ${idx + 1}`}
-              onClick={() => setI(idx)}
+              onClick={() => goTo(idx)}
               className={
-                "h-1.5 rounded-full transition-all " +
+                "focus-ring h-1.5 rounded-full transition-all " +
                 (idx === i ? "w-6 bg-white" : "w-1.5 bg-white/40 hover:bg-white/70")
               }
             />
