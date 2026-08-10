@@ -26,12 +26,15 @@ function SidebarBase({ role, activeModule, onSelectModule }: Props) {
   return (
     <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground border-r border-border">
       <div className="px-5 pt-5 pb-4 border-b border-border">
-        <div className="flex items-center gap-2.5">
-          <img
-            src={logoAsset.url}
-            alt="Software Vala"
-            className="h-10 w-10 rounded-full object-cover ring-2 ring-[oklch(0.45_0.2_260)]/60 shadow-sm"
-          />
+        <div className="flex items-center gap-3">
+          <span className="logo-3d h-11 w-11 shrink-0 block">
+            <img
+              src={logoAsset.url}
+              alt="Software Vala"
+              className="h-full w-full rounded-full object-cover"
+              draggable={false}
+            />
+          </span>
           <div className="min-w-0">
             <div className="text-sm font-bold tracking-tight leading-tight truncate">
               Software Vala<span className="text-[oklch(0.55_0.22_25)]">™</span>
