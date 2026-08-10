@@ -149,11 +149,11 @@ function NavItem({
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group press-3d sheen-3d flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         active
-          ? "bg-brand text-brand-foreground shadow-glow"
+          ? "bg-gradient-brand text-brand-foreground shadow-glow"
           : accent
-            ? "text-foreground bg-brand/10 hover:bg-brand/20"
+            ? "text-foreground bg-brand/10 hover:bg-brand/20 border border-brand/20"
             : "text-sidebar-foreground/80 hover:bg-white/5 hover:text-foreground"
       )}
     >
