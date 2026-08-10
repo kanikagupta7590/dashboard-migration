@@ -46,7 +46,7 @@ function SidebarBase({ role, activeModule, onSelectModule }: Props) {
         </div>
       </div>
 
-      <nav className="flex-1 overflow-y-auto scrollbar-thin px-3 py-4 space-y-6">
+      <nav className="flex-1 overflow-y-auto scrollbar-thin px-3 py-4 space-y-6" aria-label="Dashboard navigation">
         <Section title="Menu">
           <NavItem icon={Home} label="Dashboard" active={activeModule === null} onClick={() => onSelectModule(null)} />
           {isReseller && (
@@ -122,7 +122,7 @@ function SidebarBase({ role, activeModule, onSelectModule }: Props) {
         <button
           type="button"
           onClick={() => notifyPending("Upgrade to Pro", "Plan upgrades run through your existing Software Vala billing account.")}
-          className="press-3d mt-3 w-full rounded-lg bg-white/15 hover:bg-white/25 transition text-xs font-medium py-2"
+          className="press-3d focus-ring mt-3 w-full rounded-lg bg-white/15 hover:bg-white/25 transition text-xs font-medium py-2"
         >
           Upgrade now
         </button>
@@ -132,11 +132,14 @@ function SidebarBase({ role, activeModule, onSelectModule }: Props) {
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const id = `sv-nav-${title.replace(/\s+/g, "-").toLowerCase()}`;
   return (
-    <div>
-      <div className="px-3 pb-2 text-[10px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">{title}</div>
+    <section aria-labelledby={id}>
+      <h2 id={id} className="px-3 pb-2 text-[10px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
+        {title}
+      </h2>
       <div className="space-y-1">{children}</div>
-    </div>
+    </section>
   );
 }
 
@@ -149,7 +152,7 @@ function NavItem({
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group press-3d sheen-3d flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group press-3d sheen-3d focus-ring flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition",
         active
           ? "bg-gradient-brand text-brand-foreground shadow-glow"
           : accent
@@ -157,10 +160,10 @@ function NavItem({
             : "text-sidebar-foreground/80 hover:bg-white/5 hover:text-foreground"
       )}
     >
-      <Icon className="h-4 w-4 shrink-0" />
+      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span className="truncate">{label}</span>
-      {accent && !active && <Sparkles className="ml-auto h-3 w-3 text-[oklch(0.78_0.18_290)]" />}
-      {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-white" />}
+      {accent && !active && <Sparkles className="ml-auto h-3 w-3 text-[oklch(0.78_0.18_290)]" aria-hidden="true" />}
+      {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />}
     </button>
   );
 }

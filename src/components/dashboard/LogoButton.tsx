@@ -114,7 +114,8 @@ export function LogoButton({ size = 36 }: { size?: number }) {
   return (
     <button
       onClick={onClick}
-      className="logo-3d shrink-0 focus:outline-none focus:ring-2 focus:ring-ring"
+      type="button"
+      className="logo-3d focus-ring shrink-0"
       style={{ width: size, height: size }}
       aria-label="Software Vala — click for a reward"
       title="Click me ✦"
