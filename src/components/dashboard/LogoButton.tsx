@@ -114,7 +114,7 @@ export function LogoButton({ size = 36 }: { size?: number }) {
   return (
     <button
       onClick={onClick}
-      className="relative shrink-0 rounded-full focus:outline-none focus:ring-2 focus:ring-ring transition-transform active:scale-95"
+      className="logo-3d shrink-0 focus:outline-none focus:ring-2 focus:ring-ring"
       style={{ width: size, height: size }}
       aria-label="Software Vala — click for a reward"
       title="Click me ✦"
@@ -122,7 +122,7 @@ export function LogoButton({ size = 36 }: { size?: number }) {
       <img
         src={roundLogoAsset.url}
         alt="Software Vala"
-        className="h-full w-full rounded-full object-cover ring-2 ring-white/20"
+        className="h-full w-full rounded-full object-cover"
         draggable={false}
       />
       {/* Glow rings */}
