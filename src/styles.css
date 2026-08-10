@@ -222,6 +222,87 @@
 .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
 .scrollbar-thin::-webkit-scrollbar-thumb { background: oklch(1 0 0 / 0.1); border-radius: 999px; }
 
+/* ---------- Premium 3D brand emblem ---------- */
+.logo-3d {
+  position: relative;
+  border-radius: 999px;
+  transform: translateZ(0);
+  transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), filter .45s ease;
+  box-shadow:
+    0 1px 0 0 oklch(1 0 0 / 0.35) inset,
+    0 -2px 6px -2px oklch(0 0 0 / 0.55) inset,
+    0 6px 16px -6px oklch(0 0 0 / 0.65),
+    0 0 0 1px oklch(1 0 0 / 0.14);
+  filter: saturate(1.08) contrast(1.05);
+}
+.logo-3d > img { border-radius: 999px; display: block; }
+/* Chromatic trademark ring */
+.logo-3d::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 999px;
+  padding: 2px;
+  background: conic-gradient(
+    from 0deg,
+    oklch(0.55 0.22 25),
+    oklch(0.72 0.2 265),
+    oklch(0.82 0.16 200),
+    oklch(0.55 0.22 25)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.85;
+  animation: sv-logo-ring 9s linear infinite;
+  pointer-events: none;
+}
+/* Glass gloss + specular highlight */
+.logo-3d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background:
+    radial-gradient(60% 45% at 32% 18%, oklch(1 0 0 / 0.42), transparent 70%),
+    linear-gradient(200deg, oklch(1 0 0 / 0.16) 0%, transparent 42%, oklch(0 0 0 / 0.28) 100%);
+  pointer-events: none;
+  transition: opacity .35s ease;
+}
+.logo-3d:hover {
+  transform: translateY(-2px) scale(1.06) rotate(-2deg);
+  box-shadow:
+    0 1px 0 0 oklch(1 0 0 / 0.45) inset,
+    0 -2px 8px -2px oklch(0 0 0 / 0.6) inset,
+    0 14px 30px -10px oklch(0 0 0 / 0.7),
+    0 0 0 1px oklch(1 0 0 / 0.2),
+    0 0 26px -6px oklch(0.62 0.22 265 / 0.55);
+}
+.logo-3d:active { transform: translateY(0) scale(0.98); }
+@keyframes sv-logo-ring { to { rotate: 360deg; } }
+
+/* ---------- Cinematic hero slides ---------- */
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity .9s cubic-bezier(.22,1,.36,1), transform 1.4s cubic-bezier(.22,1,.36,1);
+  will-change: opacity, transform;
+}
+.hero-slide[data-active="true"] { opacity: 1; transform: scale(1); }
+.hero-copy > * { animation: hero-copy-in .7s cubic-bezier(.22,1,.36,1) both; }
+.hero-copy > *:nth-child(2) { animation-delay: .08s; }
+.hero-copy > *:nth-child(3) { animation-delay: .16s; }
+@keyframes hero-copy-in { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-3d, .logo-3d:hover, .logo-3d:active { transform: none; }
+  .logo-3d::before { animation: none; }
+  .hero-slide { transition: opacity .2s linear; transform: none; }
+  .hero-copy > * { animation: none; }
+}
+
 /* Logo reward animations */
 @keyframes svPulse {
   0%   { box-shadow: 0 0 0 0 oklch(0.72 0.2 265 / 0.7); }
