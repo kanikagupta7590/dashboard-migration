@@ -26,6 +26,7 @@ export function ModuleFocusScope({ label, children, onEscape }: Props) {
       active instanceof HTMLElement && active !== document.body ? active : null;
 
     const node = ref.current;
+    console.log("[focus-scope] mount", label, !!node);
     if (node) {
       const first = node.querySelector<HTMLElement>(FOCUSABLE);
       (first ?? node).focus({ preventScroll: true });
