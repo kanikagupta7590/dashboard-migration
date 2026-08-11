@@ -26,7 +26,7 @@ function KpiCardBase({
     >
       <div className="flex items-start justify-between">
         <div
-          className={`grid h-9 w-9 place-items-center rounded-xl ${t.bg} shadow-[inset_0_1px_0_0_oklch(1_0_0/0.14),0_4px_10px_-6px_oklch(0_0_0/0.7)] transition-transform duration-300 group-hover:scale-110`}
+          className={`grid h-9 w-9 place-items-center rounded-xl ${t.bg} emboss-3d transition-transform duration-300 group-hover:scale-110`}
         >
           <kpi.icon className={`h-4 w-4 ${t.fg}`} />
         </div>

@@ -37,7 +37,7 @@ function ContentRowsBase({ role, onOpen }: { role: RoleConfig; onOpen?: (k: stri
                   onClick={() => open(m.key)}
                   className="group flex items-center gap-3 rounded-xl bg-surface border border-border p-3 text-left depth-3d sheen-3d hover:border-brand/50 hover:bg-surface-2"
                 >
-                  <div className="grid h-9 w-9 place-items-center rounded-lg bg-brand/15 text-[oklch(0.78_0.18_265)] shadow-[inset_0_1px_0_0_oklch(1_0_0/0.12),0_4px_10px_-6px_oklch(0_0_0/0.7)] transition-transform duration-300 group-hover:scale-110">
+                  <div className="grid h-9 w-9 place-items-center rounded-lg bg-brand/15 text-[oklch(0.78_0.18_265)] emboss-3d transition-transform duration-300 group-hover:scale-110">
                     <m.icon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">

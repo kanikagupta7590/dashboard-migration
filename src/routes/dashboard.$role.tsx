@@ -14,6 +14,7 @@ import { ContentRows } from "@/components/dashboard/ContentRows";
 import { Breadcrumbs } from "@/components/dashboard/Breadcrumbs";
 import { KpiToolbar, type KpiSort, type KpiTone } from "@/components/dashboard/KpiToolbar";
 import { ModuleBoundary } from "@/components/dashboard/ModuleBoundary";
+import { ModuleFocusScope } from "@/components/dashboard/ModuleFocusScope";
 import { ROLES, isRoleKey, type RoleKey } from "@/lib/roles";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ModuleFallback, AccessDenied } from "@/components/dashboard/AccessStates";
@@ -165,23 +166,23 @@ function DashboardPage() {
               onGoHome={() => perms.sessionRole && switchRoleUnchecked(perms.sessionRole)}
             />
           ) : isAIChat ? (
-            <ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><AIChatWorkspace onBack={closeModule} /></Suspense></ModuleBoundary>
+            <ModuleFocusScope label={activeLabel ?? "Module"} onEscape={closeModule}><ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><AIChatWorkspace onBack={closeModule} /></Suspense></ModuleBoundary></ModuleFocusScope>
           ) : isPricing ? (
-            <ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><ResellerPricingWorkspace onBack={closeModule} /></Suspense></ModuleBoundary>
+            <ModuleFocusScope label={activeLabel ?? "Module"} onEscape={closeModule}><ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><ResellerPricingWorkspace onBack={closeModule} /></Suspense></ModuleBoundary></ModuleFocusScope>
           ) : isCenter && role === "reseller" ? (
-            <ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><ResellerCenterPage centerKey={centerMatch as CenterKey} onBack={closeModule} /></Suspense></ModuleBoundary>
+            <ModuleFocusScope label={activeLabel ?? "Module"} onEscape={closeModule}><ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><ResellerCenterPage centerKey={centerMatch as CenterKey} onBack={closeModule} /></Suspense></ModuleBoundary></ModuleFocusScope>
           ) : activeModule && role === "franchise" && isFranchiseModule(activeModule) ? (
-            <ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><FranchiseModulePage moduleKey={activeModule} onBack={closeModule} /></Suspense></ModuleBoundary>
+            <ModuleFocusScope label={activeLabel ?? "Module"} onEscape={closeModule}><ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><FranchiseModulePage moduleKey={activeModule} onBack={closeModule} /></Suspense></ModuleBoundary></ModuleFocusScope>
           ) : activeModule === "ai" && role === "vendor" ? (
-            <ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><AISuitePage onBack={closeModule} /></Suspense></ModuleBoundary>
+            <ModuleFocusScope label={activeLabel ?? "Module"} onEscape={closeModule}><ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><AISuitePage onBack={closeModule} /></Suspense></ModuleBoundary></ModuleFocusScope>
           ) : activeModule === "ai" && role === "reseller" ? (
-            <ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><ResellerAISuitePage onBack={closeModule} /></Suspense></ModuleBoundary>
+            <ModuleFocusScope label={activeLabel ?? "Module"} onEscape={closeModule}><ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><ResellerAISuitePage onBack={closeModule} /></Suspense></ModuleBoundary></ModuleFocusScope>
           ) : activeModule ? (
-            <ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}>
+            <ModuleFocusScope label={activeLabel ?? "Module"} onEscape={closeModule}><ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}>
               {role === "reseller"
                 ? <ResellerModulePage role={cfg} moduleKey={activeModule} onBack={closeModule} />
                 : <ModulePage role={cfg} moduleKey={activeModule} onBack={closeModule} />}
-            </Suspense></ModuleBoundary>
+            </Suspense></ModuleBoundary></ModuleFocusScope>
           ) : (
             <>
               <ResellerProfileHero
