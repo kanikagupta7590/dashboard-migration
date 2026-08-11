@@ -1,0 +1,90 @@
+import { useEffect, useRef, type ReactNode } from "react";
+
+const FOCUSABLE =
+  'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+type Props = {
+  /** Unique key of the active module — remounts the scope when it changes. */
+  label: string;
+  children: ReactNode;
+  /** Called on Escape so the user can always leave the scope. */
+  onEscape?: () => void;
+};
+
+/**
+ * Keeps keyboard focus inside a module page and restores focus to whatever
+ * triggered it (sidebar item, KPI card, quick action) when it unmounts, so
+ * tab / shift+tab never jump back to the top of the document.
+ */
+export function ModuleFocusScope({ label, children, onEscape }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  const restoreTo = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const active = document.activeElement;
+    restoreTo.current =
+      active instanceof HTMLElement && active !== document.body ? active : null;
+
+    const node = ref.current;
+    if (node) {
+      const first = node.querySelector<HTMLElement>(FOCUSABLE);
+      (first ?? node).focus({ preventScroll: true });
+    }
+
+    return () => {
+      const target = restoreTo.current;
+      if (target && document.contains(target)) {
+        requestAnimationFrame(() => target.focus({ preventScroll: true }));
+      }
+    };
+  }, [label]);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (!node) return;
+      if (e.key === "Escape" && onEscape) {
+        e.stopPropagation();
+        onEscape();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (el) => el.offsetParent !== null || el === document.activeElement,
+      );
+      if (items.length === 0) return;
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      const current = document.activeElement as HTMLElement | null;
+      if (!current || !node.contains(current)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus({ preventScroll: true });
+        return;
+      }
+      if (!e.shiftKey && current === last) {
+        e.preventDefault();
+        first.focus({ preventScroll: true });
+      } else if (e.shiftKey && current === first) {
+        e.preventDefault();
+        last.focus({ preventScroll: true });
+      }
+    }
+
+    node.addEventListener("keydown", onKeyDown);
+    return () => node.removeEventListener("keydown", onKeyDown);
+  }, [onEscape]);
+
+  return (
+    <div
+      ref={ref}
+      tabIndex={-1}
+      role="region"
+      aria-label={label}
+      className="outline-none"
+    >
+      {children}
+    </div>
+  );
+}
