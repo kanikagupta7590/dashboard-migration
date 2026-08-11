@@ -25,14 +25,18 @@ export function ModuleFocusScope({ label, children, onEscape }: Props) {
     restoreTo.current =
       active instanceof HTMLElement && active !== document.body ? active : null;
 
-    const node = ref.current;
-    console.log("[focus-scope] mount", label, !!node);
-    if (node) {
+    // Defer past the browser's own mousedown/click focus so the module region
+    // reliably wins focus when it was opened with the pointer.
+    const raf = requestAnimationFrame(() => {
+      const node = ref.current;
+      if (!node) return;
+      if (node.contains(document.activeElement)) return;
       const first = node.querySelector<HTMLElement>(FOCUSABLE);
       (first ?? node).focus({ preventScroll: true });
-    }
+    });
 
     return () => {
+      cancelAnimationFrame(raf);
       const target = restoreTo.current;
       if (target && document.contains(target)) {
         requestAnimationFrame(() => target.focus({ preventScroll: true }));
