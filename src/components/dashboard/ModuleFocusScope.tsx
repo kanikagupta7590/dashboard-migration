@@ -19,26 +19,32 @@ type Props = {
 export function ModuleFocusScope({ label, children, onEscape }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const restoreTo = useRef<HTMLElement | null>(null);
+  const owned = useRef(false);
 
   useEffect(() => {
     const active = document.activeElement;
     restoreTo.current =
       active instanceof HTMLElement && active !== document.body ? active : null;
+    owned.current = false;
 
     // Defer past the browser's own mousedown/click focus so the module region
     // reliably wins focus when it was opened with the pointer.
-    (window as any).__focusScope = ((window as any).__focusScope ?? 0) + 1;
     const raf = requestAnimationFrame(() => {
-      (window as any).__focusScopeRaf = ((window as any).__focusScopeRaf ?? 0) + 1;
       const node = ref.current;
       if (!node) return;
       if (node.contains(document.activeElement)) return;
       const first = node.querySelector<HTMLElement>(FOCUSABLE);
       (first ?? node).focus({ preventScroll: true });
+      owned.current = true;
     });
 
     return () => {
       cancelAnimationFrame(raf);
+      const node = ref.current;
+      // Only hand focus back if this scope actually holds it — prevents
+      // stealing focus on unrelated unmounts (and React StrictMode remounts).
+      if (!owned.current) return;
+      if (node && !node.contains(document.activeElement)) return;
       const target = restoreTo.current;
       if (target && document.contains(target)) {
         requestAnimationFrame(() => target.focus({ preventScroll: true }));
