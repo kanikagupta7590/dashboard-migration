@@ -27,7 +27,9 @@ export function ModuleFocusScope({ label, children, onEscape }: Props) {
 
     // Defer past the browser's own mousedown/click focus so the module region
     // reliably wins focus when it was opened with the pointer.
+    (window as any).__focusScope = ((window as any).__focusScope ?? 0) + 1;
     const raf = requestAnimationFrame(() => {
+      (window as any).__focusScopeRaf = ((window as any).__focusScopeRaf ?? 0) + 1;
       const node = ref.current;
       if (!node) return;
       if (node.contains(document.activeElement)) return;
