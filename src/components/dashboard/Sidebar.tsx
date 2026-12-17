@@ -1,9 +1,8 @@
 import { memo } from "react";
 import { Home, Compass, Layers, FolderOpen, Settings, LifeBuoy, LogOut, Sparkles, Calculator } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
-import logoAsset from "@/assets/softwarevala-logo-round-v2.jpg.asset.json";
 import type { RoleConfig } from "@/lib/roles";
-import { signOut } from "@/lib/auth-bridge";
+import { EXISTING_LOGIN_URL, signOut } from "@/lib/auth-bridge";
 import { notifyPending } from "@/lib/ui-actions";
 import { cn } from "@/lib/utils";
 import { RESELLER_CENTER_ORDER, RESELLER_CENTERS } from "@/lib/reseller-extras";
@@ -17,26 +16,26 @@ type Props = {
 function SidebarBase({ role, activeModule, onSelectModule }: Props) {
   const navigate = useNavigate();
   async function handleLogout() {
-    await signOut();
-    navigate({ to: "/", replace: true });
+    try {
+      await signOut();
+      window.location.replace(EXISTING_LOGIN_URL);
+    } catch (cause) {
+      notifyPending("Sign out failed", cause instanceof Error ? cause.message : "AYRA could not end this session.");
+    }
   }
 
   const isReseller = role.key === "reseller";
+  const isTenantPortal = role.key === "franchise" || isReseller;
 
   return (
     <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground border-r border-border">
       <div className="px-5 pt-5 pb-4 border-b border-border">
         <div className="flex items-center gap-3">
-          <span className="logo-3d h-11 w-11 shrink-0 block">
-            <img
-              src={logoAsset.url}
-              alt="Software Vala"
-              className="h-full w-full rounded-full object-cover"
-              draggable={false}
-            />
+          <span className="logo-3d grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-brand text-sm font-black text-brand-foreground" aria-hidden="true">
+            SV
           </span>
           <div className="min-w-0">
-            <div className="text-sm font-bold tracking-tight leading-tight truncate">
+            <div className="whitespace-nowrap text-sm font-bold tracking-tight leading-tight" title="Software Vala">
               Software Vala<span className="text-[oklch(0.55_0.22_25)]">™</span>
             </div>
             <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground truncate">
@@ -53,12 +52,13 @@ function SidebarBase({ role, activeModule, onSelectModule }: Props) {
             <NavItem icon={Calculator} label="Pricing Engine" active={activeModule === "pricing"} onClick={() => onSelectModule("pricing")} accent />
           )}
           <NavItem icon={Sparkles} label="AI Chat" active={activeModule === "ai-chat"} onClick={() => onSelectModule("ai-chat")} accent />
-          <NavItem icon={Compass} label="Explore" onClick={() => navigate({ to: "/" })} />
-          <NavItem icon={Layers} label="Marketplace" onClick={() => navigate({ to: "/" })} />
+          <NavItem icon={Compass} label="Explore" active={activeModule === "explore"} onClick={() => isTenantPortal ? onSelectModule("explore") : navigate({ to: "/" })} />
+          <NavItem icon={Layers} label="Marketplace" active={activeModule === "marketplace"} onClick={() => isTenantPortal ? onSelectModule("marketplace") : navigate({ to: "/" })} />
           <NavItem
             icon={FolderOpen}
             label="Library"
-            onClick={() => onSelectModule(role.modules[0]?.key ?? null)}
+            active={activeModule === "library"}
+            onClick={() => isTenantPortal ? onSelectModule("library") : onSelectModule(role.modules[0]?.key ?? null)}
           />
         </Section>
 
@@ -115,7 +115,7 @@ function SidebarBase({ role, activeModule, onSelectModule }: Props) {
         </Section>
       </nav>
 
-      <div className="m-3 rounded-xl bg-gradient-brand p-4 text-brand-foreground shadow-glow">
+      {!isTenantPortal && <div className="m-3 rounded-xl bg-gradient-brand p-4 text-brand-foreground shadow-glow">
         <div className="text-xs uppercase tracking-wider opacity-80">Upgrade</div>
         <div className="mt-1 font-semibold">Go Pro</div>
         <p className="mt-1 text-xs opacity-80">Unlock advanced analytics & AI tools.</p>
@@ -126,7 +126,7 @@ function SidebarBase({ role, activeModule, onSelectModule }: Props) {
         >
           Upgrade now
         </button>
-      </div>
+      </div>}
     </aside>
   );
 }

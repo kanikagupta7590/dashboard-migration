@@ -1,61 +1,64 @@
 import type { RoleKey } from "@/lib/roles";
-import { isRoleKey } from "@/lib/roles";
+import { AYRA_API_ORIGIN, fetchCsrfToken } from "@/lib/tenant-api";
 
-/**
- * ───────────────────────────────────────────────────────────────────────────
- * AUTH BRIDGE — WIRE YOUR EXISTING AUTH HERE
- * ───────────────────────────────────────────────────────────────────────────
- *
- * This is the ONLY integration point. No duplicate login UI is created.
- *
- * Replace the body of `getAuthenticatedRole()` and `signOut()` to call your
- * existing authentication system (cookie session, JWT, SSO, etc.) and return
- * the active role for the currently signed-in user.
- *
- * Expected return values from getAuthenticatedRole():
- *   - one of: "author" | "vendor" | "reseller" | "affiliate"
- *           | "influencer" | "franchise" | "seo" | "admin"
- *   - null  → user not signed in (we will redirect to your existing login URL)
- *
- * EXAMPLES:
- *
- *   // Cookie / session based:
- *   const res = await fetch("/api/me", { credentials: "include" });
- *   if (!res.ok) return null;
- *   const me = await res.json();
- *   return me.activeRole;
- *
- *   // JWT in storage:
- *   const token = localStorage.getItem("auth_token");
- *   if (!token) return null;
- *   const claims = JSON.parse(atob(token.split(".")[1]));
- *   return claims.role;
- * ───────────────────────────────────────────────────────────────────────────
- */
+export const EXISTING_LOGIN_URL = "https://ayraai.tech/login";
 
-/** URL of your existing login page (external to this UI project). */
-export const EXISTING_LOGIN_URL = "/login";
+export type AuthenticatedSession = {
+  role: RoleKey;
+  user: { id: string; email: string };
+};
+
+type AuthResponse = {
+  authenticated: boolean;
+  user: { id: string; email: string; role: string } | null;
+};
+
+let sessionRequest: Promise<AuthenticatedSession | null> | null = null;
+
+export function mapAyraRole(role: string): RoleKey | null {
+  if (role === "franchise" || role === "franchise_owner") return "franchise";
+  if (role === "reseller" || role === "reseller_owner") return "reseller";
+  return null;
+}
+
+export function getAuthenticatedSession(): Promise<AuthenticatedSession | null> {
+  if (typeof window === "undefined") return Promise.resolve(null);
+  if (!sessionRequest) {
+    sessionRequest = fetch(`${AYRA_API_ORIGIN}/api/auth/me`, {
+      credentials: "include",
+      cache: "no-store",
+    })
+      .then(async (response) => {
+        if (response.status === 401 || response.status === 403) return null;
+        if (!response.ok) throw new Error(`AYRA session check failed (HTTP ${response.status}).`);
+        const payload = (await response.json()) as AuthResponse;
+        if (!payload.authenticated || !payload.user) return null;
+        const role = mapAyraRole(payload.user.role);
+        return role ? { role, user: { id: payload.user.id, email: payload.user.email } } : null;
+      })
+      .catch((error: unknown) => {
+        sessionRequest = null;
+        throw error;
+      });
+  }
+  return sessionRequest;
+}
 
 export async function getAuthenticatedRole(): Promise<RoleKey | null> {
-  // TODO: replace with your existing auth call.
-  if (typeof window === "undefined") return null;
-
-  // Dev fallback ONLY: lets you preview each dashboard while wiring the bridge.
-  // Remove this block once your real auth is connected.
-  const stored = window.localStorage.getItem("sv_active_role");
-  return isRoleKey(stored) ? stored : null;
+  return (await getAuthenticatedSession())?.role ?? null;
 }
 
 export async function signOut(): Promise<void> {
-  // TODO: call your existing auth logout endpoint.
-  if (typeof window !== "undefined") {
-    window.localStorage.removeItem("sv_active_role");
-  }
-}
-
-/** Dev-only: lets the bridge UI preview a role without hitting real auth. */
-export function devSetRole(role: RoleKey) {
-  if (typeof window !== "undefined") {
-    window.localStorage.setItem("sv_active_role", role);
-  }
+  const csrfToken = await fetchCsrfToken();
+  const response = await fetch(`${AYRA_API_ORIGIN}/api/auth/logout`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "content-type": "application/json",
+      "x-csrf-token": csrfToken,
+    },
+    body: "{}",
+  });
+  if (!response.ok) throw new Error(`AYRA sign out failed (HTTP ${response.status}).`);
+  sessionRequest = Promise.resolve(null);
 }

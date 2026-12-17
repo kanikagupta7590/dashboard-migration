@@ -1,10 +1,11 @@
-import { Search, Bell, MessageSquare, Sparkles, Wallet, Trophy, Zap, ChevronDown, Store, User, Settings, LogOut, Repeat, Check, Plus, Award, Hourglass, Coins, TrendingUp, Link2, QrCode, BadgeCheck } from "lucide-react";
+import { Search, Bell, MessageSquare, Sparkles, Wallet, Trophy, Zap, ChevronDown, Store, Settings, LogOut, Repeat, Check, Plus, Award, Hourglass, Camera, Trash2 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { LogoButton } from "./LogoButton";
-import { signOut } from "@/lib/auth-bridge";
-import { copyToClipboard, notifyPending, readPref, writePref } from "@/lib/ui-actions";
+import { EXISTING_LOGIN_URL, getAuthenticatedSession, signOut } from "@/lib/auth-bridge";
+import { loadProfileAvatar, removeProfileAvatar, uploadProfileAvatar } from "@/lib/tenant-api";
+import { notifyPending, readPref, writePref } from "@/lib/ui-actions";
 import { ROLES, ROLE_ORDER, type RoleConfig, type RoleKey } from "@/lib/roles";
 
 export function TopBar({ role, onSwitchRole, onOpenAIChat, onOpenModule, allowedRoles }: { role: RoleConfig; onSwitchRole: (r: RoleKey) => void; onOpenAIChat?: () => void; onOpenModule?: (k: string) => void; allowedRoles?: RoleKey[] }) {
@@ -33,6 +34,10 @@ export function TopBar({ role, onSwitchRole, onOpenAIChat, onOpenModule, allowed
       return;
     }
     notifyPending(`No ${role.name} module matches “${q}”`, "Try a module name such as Orders, Leads or Analytics.");
+  }
+
+  if (role.key === "franchise" || role.key === "reseller") {
+    return <TenantTopBar role={role} onOpenAIChat={onOpenAIChat} allowedRoles={allowedRoles} onSwitchRole={onSwitchRole} />;
   }
 
   return (
@@ -82,42 +87,14 @@ export function TopBar({ role, onSwitchRole, onOpenAIChat, onOpenModule, allowed
 
       <StoreSwitcher />
 
-      {role.key === "reseller" ? (
-        <>
-          <Pill icon={Trophy}     label="—" tone="warning" title="Reseller Rank" />
-          <Pill icon={BadgeCheck} label="—" tone="violet"  title="Reseller Level" />
-          <Pill icon={Zap}        label="—" tone="violet"  title="XP / Achievements" />
-          <Pill icon={Wallet}     label="—" tone="success" title="Wallet Balance" />
-          <Pill icon={Coins}      label="—" tone="success" title="Available Commission" />
-          <Pill icon={Hourglass}  label="—" tone="warning" title="Pending Commission" />
-          <Pill icon={TrendingUp} label="—" tone="success" title="Lifetime Earnings" />
-        </>
-      ) : (
-        <>
-          <Pill icon={Trophy}    label="—" tone="warning" title={`${role.name} Rank · Level —`} />
-          <Pill icon={Zap}       label="—" tone="violet"  title="XP / Achievements" />
-          <Pill icon={Wallet}    label="—" tone="success" title="Wallet Balance" />
-          <Pill icon={Hourglass} label="—" tone="warning" title="Pending Payout" />
-        </>
-      )}
+      <Pill icon={Trophy}    label="—" tone="warning" title={`${role.name} Rank · Level —`} />
+      <Pill icon={Zap}       label="—" tone="violet"  title="XP / Achievements" />
+      <Pill icon={Wallet}    label="—" tone="success" title="Wallet Balance" />
+      <Pill icon={Hourglass} label="—" tone="warning" title="Pending Payout" />
 
       <Divider />
 
       <QuickCreate role={role} onOpenModule={onOpenModule} />
-      {role.key === "reseller" && (
-        <>
-          <IconBtn
-            icon={Link2}
-            title="Copy referral link"
-            onClick={() => copyToClipboard(`${window.location.origin}/?ref=${role.key}`, "Referral link copied")}
-          />
-          <IconBtn
-            icon={QrCode}
-            title="Referral QR code"
-            onClick={() => notifyPending("Referral QR code", "QR codes are generated from your referral link once the referral service is connected.")}
-          />
-        </>
-      )}
       <IconBtn icon={Award} title="Achievement badges" onClick={() => onOpenModule?.("ams")} />
       <ThemeToggle />
       <IconBtn icon={MessageSquare} title="Messages" onClick={() => onOpenAIChat?.()} />
@@ -134,18 +111,99 @@ export function TopBar({ role, onSwitchRole, onOpenAIChat, onOpenModule, allowed
   );
 }
 
+function TenantTopBar({ role, onOpenAIChat, onSwitchRole, allowedRoles }: {
+  role: RoleConfig;
+  onOpenAIChat?: () => void;
+  onSwitchRole: (role: RoleKey) => void;
+  allowedRoles?: RoleKey[];
+}) {
+  return (
+    <header className="sticky top-0 z-30 flex h-16 min-w-0 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur md:px-6">
+      <LogoButton />
+      <div className="min-w-0">
+        <div className="whitespace-nowrap text-sm font-bold tracking-tight">Software Vala</div>
+        <div className="truncate text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{role.name} dashboard</div>
+      </div>
+      <span className="shrink-0 rounded-full border border-brand/30 bg-brand/10 px-2.5 py-1 text-[11px] font-semibold text-brand">{role.name}</span>
+      <div className="flex-1" />
+      <button onClick={onOpenAIChat} className="shrink-0 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-surface-2">
+        AI Chat · not connected
+      </button>
+      <ProfileMenu role={role} onSwitchRole={onSwitchRole} allowedRoles={allowedRoles} />
+    </header>
+  );
+}
+
 function ProfileMenu({ role, onSwitchRole, allowedRoles }: { role: RoleConfig; onSwitchRole: (r: RoleKey) => void; allowedRoles?: RoleKey[] }) {
-  const roleOptions = allowedRoles && allowedRoles.length ? allowedRoles : ROLE_ORDER;
-  const navigate = useNavigate();
+  const roleOptions = allowedRoles ?? ROLE_ORDER;
   const [open, setOpen] = useState(false);
   const [showRoles, setShowRoles] = useState(false);
+  const [email, setEmail] = useState<string | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [profileMessage, setProfileMessage] = useState<{ text: string; error: boolean } | null>(null);
+  const avatarRef = useRef<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const ref = useRef<HTMLDivElement>(null);
 
-  async function handleLogout() {
-    setOpen(false);
-    await signOut();
-    navigate({ to: "/", replace: true });
+  function replaceAvatar(next: string | null) {
+    if (avatarRef.current) URL.revokeObjectURL(avatarRef.current);
+    avatarRef.current = next;
+    setAvatarUrl(next);
   }
+
+  async function handleLogout() {
+    try {
+      await signOut();
+      window.location.replace(EXISTING_LOGIN_URL);
+    } catch (cause) {
+      setProfileMessage({ text: cause instanceof Error ? cause.message : "Could not sign out.", error: true });
+      setOpen(true);
+    }
+  }
+
+  async function handleAvatarChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setProfileMessage(null);
+    try {
+      await uploadProfileAvatar(file);
+      const next = await loadProfileAvatar();
+      if (!next) throw new Error("AYRA saved the photo but it could not be reloaded.");
+      replaceAvatar(next);
+      setProfileMessage({ text: "Profile photo saved.", error: false });
+    } catch (cause) {
+      setProfileMessage({ text: cause instanceof Error ? cause.message : "Profile photo could not be saved.", error: true });
+    }
+  }
+
+  async function handleAvatarRemove() {
+    setProfileMessage(null);
+    try {
+      await removeProfileAvatar();
+      replaceAvatar(null);
+      setProfileMessage({ text: "Profile photo removed.", error: false });
+    } catch (cause) {
+      setProfileMessage({ text: cause instanceof Error ? cause.message : "Profile photo could not be removed.", error: true });
+    }
+  }
+
+  useEffect(() => {
+    let active = true;
+    getAuthenticatedSession()
+      .then((session) => { if (active) setEmail(session?.user.email ?? null); })
+      .catch((cause: unknown) => { if (active) setProfileMessage({ text: cause instanceof Error ? cause.message : "Account details could not be loaded.", error: true }); });
+    loadProfileAvatar()
+      .then((url) => {
+        if (active) replaceAvatar(url);
+        else if (url) URL.revokeObjectURL(url);
+      })
+      .catch((cause: unknown) => { if (active) setProfileMessage({ text: cause instanceof Error ? cause.message : "Profile photo could not be loaded.", error: true }); });
+    return () => {
+      active = false;
+      if (avatarRef.current) URL.revokeObjectURL(avatarRef.current);
+    };
+  }, []);
 
 
   useEffect(() => {
@@ -161,8 +219,11 @@ function ProfileMenu({ role, onSwitchRole, allowedRoles }: { role: RoleConfig; o
       <button
         onClick={() => setOpen((o) => !o)}
         className="flex items-center gap-2 rounded-xl bg-surface px-2 py-1.5 hover:bg-surface-2 transition border border-border"
+        aria-label="Account menu"
       >
-        <div className="h-7 w-7 rounded-lg bg-gradient-brand grid place-items-center text-[11px] font-bold text-brand-foreground">SV</div>
+        <div className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-lg bg-gradient-brand text-[11px] font-bold text-brand-foreground">
+          {avatarUrl ? <img src={avatarUrl} alt="Profile photo" className="h-full w-full object-cover" /> : (email?.[0] ?? role.name[0]).toUpperCase()}
+        </div>
         <div className="hidden xl:block text-left leading-tight">
           <div className="text-xs font-semibold">Your account</div>
           <div className="text-[10px] text-muted-foreground">{role.name} · Active</div>
@@ -174,20 +235,25 @@ function ProfileMenu({ role, onSwitchRole, allowedRoles }: { role: RoleConfig; o
         <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-border bg-popover/95 backdrop-blur shadow-2xl overflow-hidden animate-scale-in origin-top-right">
           <div className="p-4 border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-gradient-brand grid place-items-center text-sm font-bold text-brand-foreground">SV</div>
+              <div className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-brand text-sm font-bold text-brand-foreground">
+                {avatarUrl ? <img src={avatarUrl} alt="Profile photo" className="h-full w-full object-cover" /> : (email?.[0] ?? role.name[0]).toUpperCase()}
+              </div>
               <div className="min-w-0">
                 <div className="text-sm font-semibold truncate">Your account</div>
-                <div className="text-[11px] text-muted-foreground">Signed in as {role.name}</div>
+                <div className="truncate text-[11px] text-muted-foreground">{email ?? `Signed in as ${role.name}`}</div>
               </div>
             </div>
           </div>
 
           {!showRoles ? (
             <div className="p-1.5">
-              <MenuItem icon={User} label="Profile" onClick={() => { setOpen(false); notifyPending("Profile", "Profile details come from your existing account system."); }} />
-              <MenuItem icon={Repeat} label="Switch role" onClick={() => setShowRoles(true)} chevron />
+              <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={handleAvatarChange} aria-label="Choose profile photo" />
+              <MenuItem icon={Camera} label={avatarUrl ? "Change profile photo" : "Upload profile photo"} onClick={() => fileInputRef.current?.click()} />
+              {avatarUrl && <MenuItem icon={Trash2} label="Remove profile photo" onClick={handleAvatarRemove} />}
+              {roleOptions.length > 1 && <MenuItem icon={Repeat} label="Switch role" onClick={() => setShowRoles(true)} chevron />}
               <MenuItem icon={Wallet} label="Wallet & Earnings" onClick={() => { setOpen(false); notifyPending("Wallet & earnings", "Balances are read from your existing payouts service."); }} />
               <MenuItem icon={Settings} label="Account settings" onClick={() => { setOpen(false); notifyPending("Account settings", "Managed by your existing Software Vala account system."); }} />
+              {profileMessage && <p role={profileMessage.error ? "alert" : "status"} className={`px-3 py-2 text-[11px] ${profileMessage.error ? "text-destructive" : "text-success"}`}>{profileMessage.text}</p>}
               <div className="my-1.5 h-px bg-border" />
               <MenuItem icon={LogOut} label="Sign out" onClick={handleLogout} />
             </div>

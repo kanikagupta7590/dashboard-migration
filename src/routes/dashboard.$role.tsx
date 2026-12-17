@@ -18,6 +18,7 @@ import { ModuleFocusScope } from "@/components/dashboard/ModuleFocusScope";
 import { ROLES, isRoleKey, type RoleKey } from "@/lib/roles";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ModuleFallback, AccessDenied } from "@/components/dashboard/AccessStates";
+import { EXISTING_LOGIN_URL, getAuthenticatedRole } from "@/lib/auth-bridge";
 
 const AIChatWorkspace = lazy(() => import("@/components/dashboard/AIChatWorkspace").then((m) => ({ default: m.AIChatWorkspace })));
 const AISuitePage = lazy(() => import("@/components/dashboard/AISuitePage").then((m) => ({ default: m.AISuitePage })));
@@ -28,10 +29,6 @@ const ModulePage = lazy(() => import("@/components/dashboard/ModulePage").then((
 const ResellerModulePage = lazy(() => import("@/components/dashboard/ResellerModulePage").then((m) => ({ default: m.ResellerModulePage })));
 const FranchiseHome = lazy(() => import("@/components/dashboard/franchise/FranchiseHome").then((m) => ({ default: m.FranchiseHome })));
 const FranchiseModulePage = lazy(() => import("@/components/dashboard/franchise/FranchiseModules").then((m) => ({ default: m.FranchiseModulePage })));
-const FRANCHISE_MODULE_KEYS = ["branches", "leads", "revenue", "employees"];
-const isFranchiseModule = (k: string) => FRANCHISE_MODULE_KEYS.includes(k);
-
-
 const ROLE_BANNER_GRADIENTS: Record<RoleKey, string> = {
   reseller:   "linear-gradient(120deg, oklch(0.26 0.06 175), oklch(0.32 0.16 160), oklch(0.42 0.22 150))",
   author:     "linear-gradient(120deg, oklch(0.24 0.08 275), oklch(0.32 0.16 265), oklch(0.42 0.20 255))",
@@ -53,9 +50,18 @@ const dashboardSearchSchema = z.object({
 });
 
 export const Route = createFileRoute("/dashboard/$role")({
-  beforeLoad: ({ params }) => {
+  ssr: false,
+  beforeLoad: async ({ params }) => {
     if (!isRoleKey(params.role)) {
       throw redirect({ to: "/" });
+    }
+    const authenticatedRole = await getAuthenticatedRole();
+    if (!authenticatedRole) {
+      if (typeof window !== "undefined") window.location.replace(EXISTING_LOGIN_URL);
+      throw redirect({ to: "/" });
+    }
+    if (authenticatedRole !== params.role) {
+      throw redirect({ to: "/dashboard/$role", params: { role: authenticatedRole } });
     }
   },
   validateSearch: zodValidator(dashboardSearchSchema),
@@ -116,6 +122,7 @@ function DashboardPage() {
     [navigate, perms.accessibleRoles],
   );
 
+  const isTenantPortal = role === "franchise" || role === "reseller";
   const isAIChat = activeModule === "ai-chat";
   const isPricing = activeModule === "pricing" && role === "reseller";
   const centerMatch = activeModule?.startsWith("center:")
@@ -165,14 +172,16 @@ function DashboardPage() {
               sessionRole={perms.sessionRole}
               onGoHome={() => perms.sessionRole && switchRoleUnchecked(perms.sessionRole)}
             />
+          ) : isTenantPortal && activeModule ? (
+            <ModuleFocusScope label={activeLabel ?? "Module"} onEscape={closeModule}><ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><FranchiseModulePage moduleKey={activeModule} onBack={closeModule} /></Suspense></ModuleBoundary></ModuleFocusScope>
+          ) : isTenantPortal ? (
+            <Suspense fallback={<ModuleFallback />}><FranchiseHome roleName={cfg.name} onOpen={openModule} /></Suspense>
           ) : isAIChat ? (
             <ModuleFocusScope label={activeLabel ?? "Module"} onEscape={closeModule}><ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><AIChatWorkspace onBack={closeModule} /></Suspense></ModuleBoundary></ModuleFocusScope>
           ) : isPricing ? (
             <ModuleFocusScope label={activeLabel ?? "Module"} onEscape={closeModule}><ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><ResellerPricingWorkspace onBack={closeModule} /></Suspense></ModuleBoundary></ModuleFocusScope>
           ) : isCenter && role === "reseller" ? (
             <ModuleFocusScope label={activeLabel ?? "Module"} onEscape={closeModule}><ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><ResellerCenterPage centerKey={centerMatch as CenterKey} onBack={closeModule} /></Suspense></ModuleBoundary></ModuleFocusScope>
-          ) : activeModule && role === "franchise" && isFranchiseModule(activeModule) ? (
-            <ModuleFocusScope label={activeLabel ?? "Module"} onEscape={closeModule}><ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><FranchiseModulePage moduleKey={activeModule} onBack={closeModule} /></Suspense></ModuleBoundary></ModuleFocusScope>
           ) : activeModule === "ai" && role === "vendor" ? (
             <ModuleFocusScope label={activeLabel ?? "Module"} onEscape={closeModule}><ModuleBoundary onReset={closeModule}><Suspense fallback={<ModuleFallback />}><AISuitePage onBack={closeModule} /></Suspense></ModuleBoundary></ModuleFocusScope>
           ) : activeModule === "ai" && role === "reseller" ? (
@@ -208,11 +217,7 @@ function DashboardPage() {
                 onSortChange={setKpiSort}
               />
               <KpiGrid items={filteredKpis} roleKey={role} onOpen={openModule} />
-              {role === "franchise" ? (
-                <Suspense fallback={<ModuleFallback />}><FranchiseHome onOpen={openModule} /></Suspense>
-              ) : (
-                <ContentRows role={cfg} onOpen={openModule} />
-              )}
+              <ContentRows role={cfg} onOpen={openModule} />
             </>
           )}
         </main>

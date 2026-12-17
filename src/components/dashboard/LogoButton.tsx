@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import roundLogoAsset from "@/assets/softwarevala-logo-round-v2.jpg.asset.json";
 
 type Reward =
   | "gold"      // Gold Particle Rain
@@ -120,12 +119,12 @@ export function LogoButton({ size = 36 }: { size?: number }) {
       aria-label="Software Vala — click for a reward"
       title="Click me ✦"
     >
-      <img
-        src={roundLogoAsset.url}
-        alt="Software Vala"
-        className="h-full w-full rounded-full object-cover"
-        draggable={false}
-      />
+      <span
+        aria-hidden="true"
+        className="grid h-full w-full place-items-center rounded-full bg-gradient-brand text-[11px] font-black tracking-tight text-brand-foreground"
+      >
+        SV
+      </span>
       {/* Glow rings */}
       {pulses.map((p) => (
         <span

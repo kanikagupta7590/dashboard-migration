@@ -6,7 +6,7 @@ import {
   Sparkles, Search, Link2, FileSearch, LineChart,
   Users2, ShoppingBag, Ticket, ShieldCheck,
   PieChart, FileText, Wrench, Brain, Repeat, AlertTriangle,
-  ClipboardList, Truck, Layers, MapPin, Settings as SettingsIcon,
+  ClipboardList, FolderOpen, Truck, Layers, MapPin, Settings as SettingsIcon,
   Hourglass, PackageCheck, Award, LifeBuoy,
   Code2, Bug, Timer, GitBranch, ShieldAlert, FileSignature,
   ScrollText, ClipboardCheck, Gavel, Handshake, ListChecks,
@@ -209,6 +209,8 @@ export const ROLES: Record<RoleKey, RoleConfig> = {
     benchmarks: ["GoHighLevel Reseller", "WHMCS Reseller Center"],
     modules: [
       { key:"clients", label:"Clients", icon:UserCheck },
+      { key:"projects", label:"Projects", icon:FolderOpen },
+      { key:"tasks", label:"Tasks", icon:ClipboardList },
       { key:"licenses", label:"Licenses", icon:FileBadge },
       { key:"leads", label:"Leads", icon:Target },
       { key:"commissions", label:"Commissions", icon:Wallet },
@@ -288,10 +290,12 @@ export const ROLES: Record<RoleKey, RoleConfig> = {
   },
   franchise: {
     key:"franchise", name:"Franchise", title:"Franchise Dashboard",
-    tagline:"Branches, leads & growth",
+    tagline:"Tenant clients, projects & tasks",
     benchmarks:["FranchiseSoft","HubSpot Partner Portal"],
     modules:[
       { key:"branches", label:"Branches", icon:Building2 },
+      { key:"projects", label:"Projects", icon:FolderOpen },
+      { key:"tasks", label:"Tasks", icon:ClipboardList },
       { key:"leads", label:"Leads", icon:Target },
       { key:"revenue", label:"Revenue", icon:DollarSign },
       { key:"employees", label:"Employees", icon:UserPlus },

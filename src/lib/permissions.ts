@@ -41,13 +41,13 @@ const CAPABILITIES: Record<RoleKey, Capability[]> = {
 
 /** Extra virtual surfaces a role may open beyond its module list. */
 const EXTRA_SURFACES: Record<RoleKey, string[]> = {
-  reseller: ["ai-chat", "pricing", "center:*"],
+  reseller: ["ai-chat", "pricing", "center:*", "explore", "marketplace", "library"],
   admin: ["ai-chat", "pricing", "center:*"],
   author: ["ai-chat"],
   vendor: ["ai-chat"],
   affiliate: ["ai-chat"],
   influencer: ["ai-chat"],
-  franchise: ["ai-chat"],
+  franchise: ["ai-chat", "explore", "marketplace", "library"],
   seo: ["ai-chat"],
   developer: ["ai-chat"],
   "dev-manager": ["ai-chat"],
@@ -71,7 +71,7 @@ export function canViewModule(role: RoleKey | null | undefined, key: string | nu
 
 /** Roles the signed-in user is allowed to open. Admin sees all. */
 export function accessibleRoles(sessionRole: RoleKey | null): RoleKey[] {
-  if (!sessionRole) return [...ROLE_ORDER]; // auth bridge not wired → preview mode
+  if (!sessionRole) return [];
   if (can(sessionRole, "switch_role")) return [...ROLE_ORDER];
   return [sessionRole];
 }
