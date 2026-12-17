@@ -111,6 +111,8 @@
   --shadow-btn-active:
     0 1px 0 0 oklch(0 0 0 / 0.22) inset,
     0 1px 2px -1px oklch(0 0 0 / 0.5);
+  --button-outline: oklch(1 0 0 / 0.48);
+  --button-sheen: oklch(1 0 0 / 0.28);
   --shadow-glow: 0 0 40px -8px oklch(0.62 0.22 265 / 0.5);
 }
 
@@ -157,6 +159,8 @@
     0 4px 10px -6px oklch(0.2 0.02 270 / 0.22);
   --shadow-btn-active:
     0 1px 2px -1px oklch(0.2 0.02 270 / 0.28) inset;
+  --button-outline: oklch(0.2 0.02 270 / 0.28);
+  --button-sheen: oklch(1 0 0 / 0.55);
   --shadow-glow: 0 0 40px -10px oklch(0.62 0.22 265 / 0.35);
 }
 
@@ -214,6 +218,33 @@
 .press-3d:hover:not(:disabled) { transform: translateY(-1px); }
 .press-3d:active:not(:disabled) { transform: translateY(1px); box-shadow: var(--shadow-btn-active); }
 
+/* Consistent bright edge and a restrained glossy sweep on dashboard actions. */
+button:not([role="tab"]) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  outline: 1px solid var(--button-outline);
+  outline-offset: -1px;
+}
+button:not([role="tab"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(108deg, transparent 28%, var(--button-sheen) 48%, transparent 66%);
+  transform: translateX(-135%);
+  opacity: 0;
+  transition: transform .72s cubic-bezier(.22,1,.36,1), opacity .2s ease;
+  pointer-events: none;
+}
+button:not([role="tab"]) > * { position: relative; z-index: 1; }
+button:not([role="tab"]):hover:not(:disabled)::after {
+  opacity: 0.72;
+  transform: translateX(135%);
+}
+button:not([role="tab"]):disabled::after { display: none; }
+
 /* Shared embossed icon-tile depth (single source of truth for icon chips) */
 .emboss-3d {
   box-shadow:
@@ -224,7 +255,7 @@
 @media (prefers-reduced-motion: reduce) {
   .depth-3d, .depth-3d:hover, .depth-3d:active,
   .press-3d:hover, .press-3d:active { transform: none; }
-  .sheen-3d::after { display: none; }
+  .sheen-3d::after, button:not([role="tab"])::after { display: none; }
 }
 .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
 .scrollbar-thin::-webkit-scrollbar-thumb { background: oklch(1 0 0 / 0.1); border-radius: 999px; }
