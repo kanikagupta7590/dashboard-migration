@@ -111,8 +111,8 @@
   --shadow-btn-active:
     0 1px 0 0 oklch(0 0 0 / 0.22) inset,
     0 1px 2px -1px oklch(0 0 0 / 0.5);
-  --button-outline: oklch(1 0 0 / 0.48);
-  --button-sheen: oklch(1 0 0 / 0.28);
+  --button-outline: oklch(1 0 0 / 0.64);
+  --button-sheen: oklch(1 0 0 / 0.36);
   --shadow-glow: 0 0 40px -8px oklch(0.62 0.22 265 / 0.5);
 }
 
@@ -159,7 +159,7 @@
     0 4px 10px -6px oklch(0.2 0.02 270 / 0.22);
   --shadow-btn-active:
     0 1px 2px -1px oklch(0.2 0.02 270 / 0.28) inset;
-  --button-outline: oklch(0.2 0.02 270 / 0.28);
+  --button-outline: oklch(0.2 0.02 270 / 0.36);
   --button-sheen: oklch(1 0 0 / 0.55);
   --shadow-glow: 0 0 40px -10px oklch(0.62 0.22 265 / 0.35);
 }
